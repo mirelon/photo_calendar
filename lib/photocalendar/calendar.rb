@@ -35,10 +35,10 @@ module PhotoCalendar
 
       people_by_date = load_people
       start_date = Date.new(year)
-      (start_date..start_date.end_of_year).each do |date|
+      (start_date..Date.new(year, 12, 31)).each do |date|
         if date.day == 1
-          top_grid_y = (date.all_sundays_in_month.size + 1) * cell_height
-          month_label = "#{MONTH_NAMES[date.month].mb_chars.upcase}    " if full_height_grid
+          top_grid_y = (sundays_in_month(date).size + 1) * cell_height
+          month_label = "#{MONTH_NAMES[date.month].upcase}    " if full_height_grid
           month_label_y = full_height_grid ? (page_height + top_grid_y + 70) / 2 : top_grid_y + 70
           pdf.fill_color RED
           pdf.text_box "#{month_label} #{year}",
@@ -53,7 +53,7 @@ module PhotoCalendar
         end
 
         x1 = (date.wday - date.previous_monday.wday) % 7 * cell_width
-        y1 = (date.all_sundays_in_month.select { |i| i >= date.day }.size + 1) * cell_height
+        y1 = (sundays_in_month(date).select { |i| i >= date.day }.size + 1) * cell_height
         pdf.fill_color BLACK
         pdf.rectangle [x1, y1], cell_width, cell_height
         pdf.stroke
@@ -75,7 +75,7 @@ module PhotoCalendar
                     x1: x1, y1: y1, cell_width: cell_width, cell_height: cell_height,
                     cell_header_height: cell_header_height
 
-        pdf.start_new_page if date.tomorrow.day == 1 && !date.tomorrow.january?
+        pdf.start_new_page if date.next_day.day == 1 && date.next_day.month != 1
       end
       pdf
     end
@@ -84,6 +84,11 @@ module PhotoCalendar
 
     def holiday?(date)
       NAMESDAYS[date.month][date.day].to_s.start_with?("Sviatok", "Deň", "Výročie", "Vianoce", "Nový rok")
+    end
+
+    def sundays_in_month(date)
+      month_end = Date.new(date.year, date.month, -1)
+      (date..month_end).select(&:sunday?)
     end
 
     # Prawn 2.x no longer bundles DejaVu fonts; look for a system TTF with
