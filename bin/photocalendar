@@ -1,0 +1,37 @@
+#!/usr/bin/env ruby
+# encoding: UTF-8
+require 'optparse'
+require 'fileutils'
+
+require 'photocalendar/calendar'
+
+options = { single_photo: true, full_height_grid: true }
+OptionParser.new do |opts|
+  opts.banner = "Usage: photocalendar [options]"
+  opts.on("-d", "--dir PATH", "Directory with photos: MM-DD-Name.jpg files plus background.jpg (default: public/uploads/calendar)") do |v|
+    options[:photos_dir] = v
+  end
+  opts.on("-y", "--year YEAR", Integer, "Year to render (default: next year)") do |v|
+    options[:year] = v
+  end
+  opts.on("-o", "--output PATH", "Output PDF path (default: calendar-YEAR.pdf)") do |v|
+    options[:output] = v
+  end
+  opts.on("--[no-]single-photo", "One centered photo per day (default: on)") do |v|
+    options[:single_photo] = v
+  end
+  opts.on("--[no-]full-height-grid", "Tall grid cells with centered month names (default: on)") do |v|
+    options[:full_height_grid] = v
+  end
+end.parse!
+
+photos_dir = options[:photos_dir]
+abort "Error: photo directory not found: #{photos_dir}" unless photos_dir && Dir.exist?(photos_dir)
+year = options[:year] || Date.current.year + 1
+output = options[:output] || "calendar-#{year}.pdf"
+
+pdf = PhotoCalendar::Calendar.new(photos_dir: photos_dir, year: year,
+                                  single_photo: options[:single_photo],
+                                  full_height_grid: options[:full_height_grid]).render
+File.binwrite(output, pdf.render)
+puts "Wrote #{output}"
