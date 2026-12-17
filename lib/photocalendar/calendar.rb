@@ -132,9 +132,9 @@ module PhotoCalendar
       header_h = geometry[:cell_header_height]
 
       names = people.map { |p| p[:name] }
-      pdf.image people.first[:photo],
-        at: [(x1 + x1 + cell_width) / 2, y1 - header_h - 1],
-        fit: [cell_width - 2, cell_height - header_h - 2], position: :center
+      pdf.bounding_box([x1, y1 - header_h - 1], width: cell_width, height: cell_height - header_h - 2) do
+        pdf.image people.first[:photo], fit: [cell_width - 2, cell_height - header_h - 2], position: :center
+      end
       return if names.size == 1
 
       pdf.bounding_box([x1 + 1, y1 - header_h - 1], width: cell_width - 1, height: cell_height - header_h - 1) do
