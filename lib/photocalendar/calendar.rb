@@ -25,7 +25,7 @@ module PhotoCalendar
     def render
       pdf = Prawn::Document.new page_size: "A3", page_layout: :portrait,
                                 background: File.join(photos_dir, "background.jpg")
-      pdf.font "#{Prawn::DATADIR}/fonts/DejaVuSans.ttf"
+      pdf.font unicode_font_path
 
       page_width = pdf.bounds.width
       page_height = pdf.bounds.height
@@ -84,6 +84,26 @@ module PhotoCalendar
 
     def holiday?(date)
       NAMESDAYS[date.month][date.day].to_s.start_with?("Sviatok", "Deň", "Výročie", "Vianoce", "Nový rok")
+    end
+
+    # Prawn 2.x no longer bundles DejaVu fonts; look for a system TTF with
+    # Slovak diacritics coverage instead.
+    UNICODE_FONT_CANDIDATES = [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+      "/usr/share/fonts/TTF/DejaVuSans.ttf",
+      "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+      "/Library/Fonts/Arial Unicode.ttf",
+      "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+      "C:/Windows/Fonts/arial.ttf",
+      "C:/Windows/Fonts/segoeui.ttf",
+    ].freeze
+
+    def unicode_font_path
+      found = UNICODE_FONT_CANDIDATES.find { |path| File.exist?(path) }
+      return found if found
+      glob = Dir.glob("/usr/share/fonts/**/*{DejaVu,FreeSans,Liberation,Noto}*.ttf").first
+      return glob if glob
+      abort "Error: no Unicode font found for Slovak namesdays; install DejaVu Sans (fonts-dejavu-core)."
     end
 
     def load_people
