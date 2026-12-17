@@ -135,6 +135,15 @@ module PhotoCalendar
       pdf.bounding_box([x1, y1 - header_h - 1], width: cell_width, height: cell_height - header_h - 2) do
         pdf.image people.first[:photo], fit: [cell_width - 2, cell_height - header_h - 2], position: :center
       end
+
+      pdf.fill_color "dddddd"
+      pdf.transparent(0.5) do
+        pdf.fill_rectangle [x1, y1 - cell_height + 15], cell_width, 15
+      end
+      pdf.fill_color "ffffff"
+      pdf.text_box names[0],
+        at: [x1 + 2, y1 - cell_height + 15], width: cell_width - 4,
+        height: 15, align: :center, valign: :center, size: 10
       return if names.size == 1
 
       pdf.bounding_box([x1 + 1, y1 - header_h - 1], width: cell_width - 1, height: cell_height - header_h - 1) do
@@ -148,9 +157,6 @@ module PhotoCalendar
         pdf.fill_rectangle [x1, y1 - cell_height + 15], cell_width, 15
       end
       pdf.fill_color "ffffff"
-      pdf.text_box names[0],
-        at: [x1 + 2, y1 - cell_height + 15], width: cell_width - 4,
-        height: 15, align: :center, valign: :center, size: 10
       if names.size >= 2
         pdf.text_box names[1],
           at: [x1 + 2, y1 - cell_height + 15], width: cell_width - 4,
