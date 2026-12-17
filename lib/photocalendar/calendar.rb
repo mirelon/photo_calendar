@@ -52,7 +52,7 @@ module PhotoCalendar
           end
         end
 
-        x1 = (date.wday - date.previous_monday.wday) % 7 * cell_width
+        x1 = (date.wday + 6) % 7 * cell_width
         y1 = (sundays_in_month(date).select { |i| i >= date.day }.size + 1) * cell_height
         pdf.fill_color BLACK
         pdf.rectangle [x1, y1], cell_width, cell_height
