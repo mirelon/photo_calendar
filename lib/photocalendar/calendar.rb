@@ -136,7 +136,7 @@ module PhotoCalendar
         pdf.image people.first[:photo], fit: [cell_width - 2, cell_height - header_h - 2], position: :center
       end
 
-      pdf.fill_color "dddddd"
+      pdf.fill_color BLACK
       pdf.transparent(0.5) do
         pdf.fill_rectangle [x1, y1 - cell_height + 15], cell_width, 15
       end
@@ -152,7 +152,7 @@ module PhotoCalendar
         end
       end
 
-      pdf.fill_color "dddddd"
+      pdf.fill_color BLACK
       pdf.transparent(0.5) do
         pdf.fill_rectangle [x1, y1 - cell_height + 15], cell_width, 15
       end
